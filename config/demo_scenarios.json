@@ -163,7 +163,13 @@
     { "id": "X6", "title": "Fraud — live demo: claim higher than the hospital's own bill", "policy": "group", "member": "anil", "diagnosis": "hernia", "amount": 25000, "billed": 18000, "admission": "2026-10-20", "discharge": "2026-10-22", "billNo": "CGH-2026-1022-013", "memberRef": "GM-00118",
       "expect": "The bill totals Rs 18,000 but the hospital claims Rs 25,000 (within the hernia package rate, so the contract alone would pass it). The oracle reads the bill and raises 'Claim exceeds billed total' (75, 1.4x) → TX5 flags it. Reject at TX6." },
     { "id": "X5", "title": "Fraud — bill amount edited in an image editor", "policy": "corporate", "member": "neha", "diagnosis": "gallstones", "amount": 28000, "billed": 18000, "pastedAmount": 28000, "admission": "2026-10-05", "discharge": "2026-10-08", "billNo": "CGH-2026-1008-012", "memberRef": "EMP-1042",
-      "expect": "The bill's Rs 18,000 was pasted over with Rs 28,000 and Rs 28,000 claimed, so the amounts agree and every other check passes. Only the document check catches it: high Document Forgery score and the finding 'Bill looks digitally edited' (75) → flagged. (Backend log: Gemini overrides the EfficientNet model.)" }
+      "expect": "The bill's Rs 18,000 was pasted over with Rs 28,000 and Rs 28,000 claimed, so the amounts agree and every other check passes. Only the document check catches it: high Document Forgery score and the finding 'Bill looks digitally edited' (75) → flagged. (Backend log: Gemini overrides the EfficientNet model.)" },
+    { "id": "R1", "title": "Recording — group policy, clean claim with 10% co-payment", "policy": "group", "member": "kavita", "diagnosis": "appendicitis", "amount": 20000, "billed": 20000, "admission": "2026-11-05", "discharge": "2026-11-08", "billNo": "CGH-2026-1108-015", "memberRef": "GM-00231",
+      "expect": "Clean. TX5 approves with the 10% co-payment applied: Rs 18,000 payable of Rs 20,000. Approve Rs 18,000 at TX6 ('Contract recommends'), settle at TX7." },
+    { "id": "R2", "title": "Recording — fraud: claim higher than the hospital's own bill", "policy": "individual", "member": "rohan", "diagnosis": "hernia", "amount": 25000, "billed": 18000, "admission": "2026-11-09", "discharge": "2026-11-11", "billNo": "CGH-2026-1111-016",
+      "expect": "The bill totals Rs 18,000 but Rs 25,000 is claimed. The oracle reads the bill and raises 'Claim exceeds billed total' (75) → TX5 flags it. Reject at TX6." },
+    { "id": "L2", "title": "Live demo — PM-JAY, clean claim at the package rate", "policy": "pmjay", "member": "ramesh", "diagnosis": "appendicitis", "amount": 20000, "billed": 20000, "admission": "2026-11-10", "discharge": "2026-11-13", "billNo": "CGH-2026-1113-017", "memberRef": "PJ4K7Q2ZM",
+      "expect": "Clean, same as L1. Amount equals the Rs 20,000 appendectomy package rate, no co-payment. TX5 approves; approve in full at TX6, settle at TX7." }
   ],
 
   "blocked": [
