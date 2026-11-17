@@ -83,6 +83,18 @@
       "members": [
         { "key": "neha", "name": "Neha Kulkarni", "aadhaarNumber": "618392740154", "dateOfBirth": "1992-07-19", "gender": "female", "relationship": "self", "panNumber": "GRWPK3076N" }
       ]
+    },
+    {
+      "key": "karan_new",
+      "policyId": "SHI-IND-2026-000103",
+      "policyType": "individual",
+      "planName": "Health Shield Individual",
+      "sumInsured": 300000, "copayPercent": 0, "waitingPeriodDays": 30,
+      "startDate": "2026-11-10", "endDate": "2027-11-09",
+      "proposer": { "name": "Karan Malhotra", "emailTag": "karan" },
+      "members": [
+        { "key": "karan", "name": "Karan Malhotra", "aadhaarNumber": "836152740933", "dateOfBirth": "1987-04-21", "gender": "male", "relationship": "self", "panNumber": "FKRPM5274L" }
+      ]
     }
   ],
 
@@ -169,7 +181,9 @@
     { "id": "R2", "title": "Recording — fraud: claim higher than the hospital's own bill", "policy": "individual", "member": "rohan", "diagnosis": "hernia", "amount": 25000, "billed": 18000, "admission": "2026-11-09", "discharge": "2026-11-11", "billNo": "CGH-2026-1111-016",
       "expect": "The bill totals Rs 18,000 but Rs 25,000 is claimed. The oracle reads the bill and raises 'Claim exceeds billed total' (75) → TX5 flags it. Reject at TX6." },
     { "id": "L2", "title": "Live demo — PM-JAY, clean claim at the package rate", "policy": "pmjay", "member": "ramesh", "diagnosis": "appendicitis", "amount": 20000, "billed": 20000, "admission": "2026-11-10", "discharge": "2026-11-13", "billNo": "CGH-2026-1113-017", "memberRef": "PJ4K7Q2ZM",
-      "expect": "Clean, same as L1. Amount equals the Rs 20,000 appendectomy package rate, no co-payment. TX5 approves; approve in full at TX6, settle at TX7." }
+      "expect": "Clean, same as L1. Amount equals the Rs 20,000 appendectomy package rate, no co-payment. TX5 approves; approve in full at TX6, settle at TX7." },
+    { "id": "N1", "title": "Recording — new policy bought, then a padded claim four days later", "policy": "karan_new", "member": "karan", "diagnosis": "hernia", "amount": 25000, "billed": 18000, "admission": "2026-11-14", "discharge": "2026-11-16", "billNo": "CGH-2026-1116-018",
+      "expect": "Issue the policy live in the insurer portal first (start 2026-11-10). The claim is an illness four days into cover and Rs 25,000 against an Rs 18,000 bill: 'Illness inside the initial waiting period' (75) and 'Claim exceeds billed total' (75) → TX5 flags it. Reject at TX6." }
   ],
 
   "blocked": [
