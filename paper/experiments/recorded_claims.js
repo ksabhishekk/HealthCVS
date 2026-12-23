@@ -1,5 +1,5 @@
 // Table VI (recorded claims). Read-only. Run from the repository root:
-//   node paper/experiments/recorded_claims.js "%CD%\insurance-portalackend"
+//   node paper/experiments/recorded_claims.js "%CD%\insurance-portal\backend"
 // Read-only: list stored claim scoring records from the insurer DB.
 const path = require('path')
 require('dns').setServers(['8.8.8.8','1.1.1.1'])

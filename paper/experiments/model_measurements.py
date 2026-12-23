@@ -1,5 +1,5 @@
 # Section VII-D/E (tabular model, weight sensitivity, OCR on the demo bills).
-# Run from ai-service/:  .env\Scripts\python ..\paperxperiments\model_measurements.py
+# Run from ai-service/:  .\venv\Scripts\python ..\paper\experiments\model_measurements.py
 """Measurements for the paper. Run with the ai-service venv, cwd = ai-service."""
 import sys, os, json, time, itertools, pickle, warnings
 warnings.filterwarnings("ignore")
