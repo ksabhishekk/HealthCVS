@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1310" viewBox="0 0 1800 1310" font-family="Arial, Helvetica, sans-serif">
+<rect width="1800" height="1310" fill="#FFFFFF"/>
+<text x="90.0" y="57.3" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#1A1F2B" text-anchor="start">HealthCVS — Level 2: Oracle Worker and the AI scoring engine</text>
+<text x="90.0" y="83.5" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#5B6472" text-anchor="start">The one box in Level 1 that runs by itself. Everything below happens between TX3 and TX4, with no human in the loop.</text>
+<polyline points="90.0,104.0 1710.0,104.0" fill="none" stroke="#C6CCD4" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="90.0" y="132.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">1 · TRIGGER</text>
+<rect x="90.0" y="140.0" width="510.0" height="74.0" rx="8.0" fill="#E8EFF7" stroke="#2C5F8A" stroke-width="1.6"/>
+<text x="345.0" y="162.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2C5F8A" text-anchor="middle">DoctorAuthenticated event</text>
+<text x="101.0" y="179.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">live ethers subscription</text>
+<text x="101.0" y="194.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">fires the moment TX3 confirms</text>
+<polyline points="345.0,214.0 345.0,236.0" fill="none" stroke="#1A1F2B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="345.0,236.0 341.3,227.8 348.7,227.8" fill="#1A1F2B"/>
+<rect x="645.0" y="140.0" width="510.0" height="74.0" rx="8.0" fill="#E8EFF7" stroke="#2C5F8A" stroke-width="1.6"/>
+<text x="900.0" y="162.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2C5F8A" text-anchor="middle">Startup catch-up scan</text>
+<text x="656.0" y="179.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">every claim still at on-chain status 1</text>
+<text x="656.0" y="194.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">recovers events missed while offline</text>
+<polyline points="900.0,214.0 900.0,236.0" fill="none" stroke="#1A1F2B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="900.0,236.0 896.3,227.8 903.7,227.8" fill="#1A1F2B"/>
+<rect x="1200.0" y="140.0" width="510.0" height="74.0" rx="8.0" fill="#E8EFF7" stroke="#2C5F8A" stroke-width="1.6"/>
+<text x="1455.0" y="162.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2C5F8A" text-anchor="middle">Run AI Oracle (admin)</text>
+<text x="1211.0" y="179.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">manual re-run from the claim page</text>
+<text x="1211.0" y="194.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">responds immediately, scores async</text>
+<polyline points="1455.0,214.0 1455.0,236.0" fill="none" stroke="#1A1F2B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1455.0,236.0 1451.3,227.8 1458.7,227.8" fill="#1A1F2B"/>
+<rect x="90.0" y="240.0" width="1620.0" height="42.0" rx="8.0" fill="#FDEEEF" stroke="#B4222E" stroke-width="1.6"/>
+<text x="900.0" y="261.2" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#B4222E" text-anchor="middle">inFlight guard  —  all three routes reach the same pipeline, and a claim is never scored twice</text>
+<polyline points="900.0,282.0 900.0,306.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="900.0,306.0 896.3,297.8 903.7,297.8" fill="#1A1F2B"/>
+<text x="90.0" y="330.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">2 · LOAD THE CLAIM</text>
+<rect x="90.0" y="338.0" width="510.0" height="100.0" rx="8.0" fill="#FFFFFF" stroke="#2C5F8A" stroke-width="1.6"/>
+<text x="345.0" y="359.7" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2C5F8A" text-anchor="middle">On-chain claim · getClaim(id)</text>
+<text x="101.0" y="377.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">aadhaarHash · procedureCode · claimedAmount</text>
+<text x="101.0" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">cidBill · cidPrescription · cidDischarge</text>
+<text x="101.0" y="406.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">clerkAddress — who actually signed TX2</text>
+<rect x="645.0" y="338.0" width="510.0" height="100.0" rx="8.0" fill="#FFFFFF" stroke="#2C5F8A" stroke-width="1.6"/>
+<text x="900.0" y="359.7" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2C5F8A" text-anchor="middle">IPFS metadata bundle · cidDischarge</text>
+<text x="656.0" y="377.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">all procedures with their ceilingAmount</text>
+<text x="656.0" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">doctors · documents[] · hospital code</text>
+<text x="656.0" y="406.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">insurance details · consent record</text>
+<rect x="1200.0" y="338.0" width="510.0" height="100.0" rx="8.0" fill="#FFFFFF" stroke="#2C5F8A" stroke-width="1.6"/>
+<text x="1455.0" y="359.7" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#2C5F8A" text-anchor="middle">Mongo claim record</text>
+<text x="1211.0" y="377.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">created, or every field refreshed from IPFS</text>
+<text x="1211.0" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">xaiCid and fraudScore nulled first, so a stale</text>
+<text x="1211.0" y="406.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">explanation cannot survive a chain reset</text>
+<polyline points="900.0,438.0 900.0,488.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="900.0,488.0 896.3,479.8 903.7,479.8" fill="#1A1F2B"/>
+<text x="90.0" y="486.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">3 · GATHER EVIDENCE   ·   SIX INDEPENDENT SOURCES, NONE OF THEM DECISIVE ALONE</text>
+<rect x="78.0" y="494.0" width="1644.0" height="396.0" rx="12.0" fill="#FAFBFC" stroke="#C6CCD4" stroke-width="1.4"/>
+<rect x="90.0" y="510.0" width="510.0" height="180.0" rx="8.0" fill="#FFFFFF" stroke="#2F6B5E" stroke-width="1.6"/>
+<text x="345.0" y="532.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2F6B5E" text-anchor="middle">Document forensics</text>
+<text x="101.0" y="549.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">cidBill downloaded from IPFS to a temp file</text>
+<text x="101.0" y="563.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">Tesseract OCR → ocr_text</text>
+<text x="101.0" y="577.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">EfficientNetB3 300×300 → tamper probability</text>
+<text x="101.0" y="591.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">Grad-CAM heatmap when that probability &gt; 0.50</text>
+<text x="101.0" y="605.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">Gemini Flash gives an independent estimate and</text>
+<text x="101.0" y="619.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">REPLACES the trained score whenever the key is set</text>
+<text x="101.0" y="633.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">→ cvScore 0-100, cvAvailable flag</text>
+<rect x="102.0" y="662.0" width="118.0" height="21.5" rx="10.8" fill="#F3EFF8" stroke="#6B4C93" stroke-width="1.1"/>
+<text x="161.0" y="676.1" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#6B4C93" text-anchor="middle">/analyze-document</text>
+<rect x="645.0" y="510.0" width="510.0" height="180.0" rx="8.0" fill="#FFFFFF" stroke="#2F6B5E" stroke-width="1.6"/>
+<text x="900.0" y="532.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2F6B5E" text-anchor="middle">Bill reconciliation</text>
+<text x="656.0" y="549.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">is this a medical bill at all? ≥ 3 medical terms</text>
+<text x="656.0" y="563.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">parses the labelled total, patient name, dates</text>
+<text x="656.0" y="577.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">claimed &gt; billed × 1.10 → overclaim_ratio</text>
+<text x="656.0" y="591.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">a field it cannot read is reported as</text>
+<text x="656.0" y="605.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">“not checked”, never as a discrepancy</text>
+<text x="656.0" y="619.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">→ billed_total, discrepancies[], unchecked[]</text>
+<rect x="657.0" y="662.0" width="130.0" height="21.5" rx="10.8" fill="#F3EFF8" stroke="#6B4C93" stroke-width="1.1"/>
+<text x="722.0" y="676.1" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#6B4C93" text-anchor="middle">/predict/bill-check</text>
+<rect x="1200.0" y="510.0" width="510.0" height="180.0" rx="8.0" fill="#FFFFFF" stroke="#2F6B5E" stroke-width="1.6"/>
+<text x="1455.0" y="532.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2F6B5E" text-anchor="middle">On-chain behaviour</text>
+<text x="1211.0" y="549.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">getPatientClaims(hash) → claimsThisYear,</text>
+<text x="1211.0" y="563.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">daysSinceLastClaim</text>
+<text x="1211.0" y="577.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">scans every claim for the TX2 signer's</text>
+<text x="1211.0" y="591.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">hospitalRejectionRate</text>
+<text x="1211.0" y="605.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">same patient + procedure within 3 days →</text>
+<text x="1211.0" y="619.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">duplicate episode (shown, does not move the score)</text>
+<rect x="1212.0" y="662.0" width="76.0" height="21.5" rx="10.8" fill="#F3EFF8" stroke="#6B4C93" stroke-width="1.1"/>
+<text x="1250.0" y="676.1" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#6B4C93" text-anchor="middle">no AI call</text>
+<rect x="90.0" y="702.0" width="510.0" height="180.0" rx="8.0" fill="#FFFFFF" stroke="#2F6B5E" stroke-width="1.6"/>
+<text x="345.0" y="724.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2F6B5E" text-anchor="middle">Structured fraud model</text>
+<text x="101.0" y="741.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">7 features incl. amount_ceiling_ratio</text>
+<text x="101.0" y="755.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">XGBoost probability × 100</text>
+<text x="101.0" y="769.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">IsolationForest score_samples → anomaly %</text>
+<text x="101.0" y="783.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">hybrid = 0.70 · XGBoost + 0.30 · anomaly</text>
+<text x="101.0" y="797.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">SHAP sentences, carrying a synthetic-label caveat</text>
+<text x="101.0" y="811.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">→ tabularScore 0-100</text>
+<rect x="102.0" y="854.0" width="148.0" height="21.5" rx="10.8" fill="#F3EFF8" stroke="#6B4C93" stroke-width="1.1"/>
+<text x="176.0" y="868.1" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#6B4C93" text-anchor="middle">/predict/tabular-fraud</text>
+<rect x="645.0" y="702.0" width="510.0" height="180.0" rx="8.0" fill="#FFFFFF" stroke="#2F6B5E" stroke-width="1.6"/>
+<text x="900.0" y="724.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2F6B5E" text-anchor="middle">Medical language</text>
+<text x="656.0" y="741.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">NIH ICD-10 description vs each OCR line,</text>
+<text x="656.0" y="755.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">S-PubMedBERT cosine, match above 0.86</text>
+<text x="656.0" y="769.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">NMC registration via Apify, cached 30 days</text>
+<text x="656.0" y="783.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">doctor name token overlap ≥ 0.5</text>
+<text x="656.0" y="797.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">ICD chapter ↔ department, ↔ procedure category</text>
+<text x="656.0" y="811.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">→ nlpScore = clamp((0.90 − sim) / 0.15) × 100</text>
+<rect x="657.0" y="854.0" width="142.0" height="21.5" rx="10.8" fill="#F3EFF8" stroke="#6B4C93" stroke-width="1.1"/>
+<text x="728.0" y="868.1" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#6B4C93" text-anchor="middle">/predict/nlp-validate</text>
+<rect x="1200.0" y="702.0" width="510.0" height="180.0" rx="8.0" fill="#FFFFFF" stroke="#2F6B5E" stroke-width="1.6"/>
+<text x="1455.0" y="724.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#2F6B5E" text-anchor="middle">External and cross-claim</text>
+<text x="1211.0" y="741.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">empanelment — TX2 signer must be a wallet</text>
+<text x="1211.0" y="755.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">registered to the hospital code on the claim</text>
+<text x="1211.0" y="769.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">consent contact reused across other policies</text>
+<text x="1211.0" y="783.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">treating doctor's record in past human reviews</text>
+<text x="1211.0" y="797.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">every supporting document OCR'd: slot match,</text>
+<text x="1211.0" y="811.1" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">Verhoeff Aadhaar → hash, PAN, policy no., diagnosis</text>
+<rect x="1212.0" y="854.0" width="184.0" height="21.5" rx="10.8" fill="#F3EFF8" stroke="#6B4C93" stroke-width="1.1"/>
+<text x="1304.0" y="868.1" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#6B4C93" text-anchor="middle">/analyze-supporting-document</text>
+<polyline points="900.0,890.0 900.0,916.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="900.0,916.0 896.3,907.8 903.7,907.8" fill="#1A1F2B"/>
+<text x="90.0" y="914.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">4 · TURN EVIDENCE INTO ONE NUMBER</text>
+<rect x="90.0" y="922.0" width="790.0" height="126.0" rx="8.0" fill="#F0EBF6" stroke="#6B4C93" stroke-width="1.6"/>
+<text x="485.0" y="944.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#6B4C93" text-anchor="middle">Weighted ensemble</text>
+<text x="101.0" y="962.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">finalScore = ( 0.50 · tabular + 0.30 · cv + 0.20 · nlp ) ÷ usedWeight</text>
+<text x="101.0" y="976.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">usedWeight = 1.00 normally, 0.70 when the CV check did not run</text>
+<text x="101.0" y="991.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">A model that could not run has its weight removed and the rest renormalised —</text>
+<text x="101.0" y="1005.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">a missing signal is never scored as a clean one.</text>
+<rect x="920.0" y="922.0" width="790.0" height="126.0" rx="8.0" fill="#F0EBF6" stroke="#6B4C93" stroke-width="1.6"/>
+<text x="1315.0" y="944.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#6B4C93" text-anchor="middle">Findings accumulate</text>
+<text x="931.0" y="962.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">score = min( 100, max( baseScore, maxFloor ) + 5 × (confirmed − 1) )</text>
+<text x="931.0" y="976.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">14 finding types in the oracle, plus one per supporting document.</text>
+<text x="931.0" y="991.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">Each carries a floor (75 / 60 / 0). “Could not verify” sets a floor but</text>
+<text x="931.0" y="1005.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">never escalates — an unreadable document is not evidence of fraud.</text>
+<polyline points="485.0,1048.0 485.0,1074.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1315.0,1048.0 1315.0,1074.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="485.0,1074.0 1315.0,1074.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="900.0,1074.0 900.0,1098.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="900.0,1098.0 896.3,1089.8 903.7,1089.8" fill="#1A1F2B"/>
+<text x="90.0" y="1122.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">5 · COMMIT THE RESULT</text>
+<rect x="90.0" y="1130.0" width="510.0" height="92.0" rx="8.0" fill="#EEF1F4" stroke="#6B7480" stroke-width="1.6"/>
+<text x="345.0" y="1151.7" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#6B7480" text-anchor="middle">XAI explanation → IPFS</text>
+<text x="101.0" y="1168.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">component scores, weights, every finding,</text>
+<text x="101.0" y="1182.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">SHAP list, behavioural signals, Grad-CAM link</text>
+<text x="101.0" y="1196.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">→ xaiCid</text>
+<rect x="645.0" y="1130.0" width="510.0" height="92.0" rx="8.0" fill="#EEF1F4" stroke="#6B7480" stroke-width="1.6"/>
+<text x="900.0" y="1151.7" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#6B7480" text-anchor="middle">Mongo claim record</text>
+<text x="656.0" y="1168.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">fraudScore · xaiCid · scoreComponents</text>
+<text x="656.0" y="1182.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">firedSignals[] · unverifiedSignals[]</text>
+<text x="656.0" y="1196.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">status → ai_scored</text>
+<rect x="1200.0" y="1130.0" width="510.0" height="92.0" rx="8.0" fill="#FBF1DE" stroke="#A97722" stroke-width="1.6"/>
+<text x="1455.0" y="1151.7" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#A97722" text-anchor="middle">TX4 updateFraudScore</text>
+<text x="1211.0" y="1168.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">signed by the oracle wallet</text>
+<text x="1211.0" y="1182.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">written last, so Mongo can hold a score the</text>
+<text x="1211.0" y="1196.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="start">chain does not yet have</text>
+<rect x="90.0" y="1236.0" width="1620.0" height="40.0" rx="8.0" fill="#FFF8E8" stroke="#C9A227" stroke-width="1.4"/>
+<text x="900.0" y="1255.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#1A1F2B" text-anchor="middle">On failure: 3 attempts with 5s / 10s backoff, then status oracle_failed + oracleError, surfaced in the reviewer's panel.  A failed IPFS pin does not stop TX4.</text>
+</svg>

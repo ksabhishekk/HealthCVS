@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="960" viewBox="0 0 1760 960" font-family="Arial, Helvetica, sans-serif">
+<rect width="1760" height="960" fill="#FFFFFF"/>
+<text x="60.0" y="57.3" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#1A1F2B" text-anchor="start">HealthCVS — Level 1: Subsystems</text>
+<text x="60.0" y="83.5" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#5B6472" text-anchor="start">The black box opened up. TX numbers are the seven claim transactions — of these, only TX4 is fired automatically.</text>
+<polyline points="60.0,104.0 1700.0,104.0" fill="none" stroke="#C6CCD4" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="60.0" y="140.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">PRESENTATION</text>
+<rect x="150.0" y="126.0" width="410.0" height="84.0" rx="8.0" fill="#E8EFF7" stroke="#2C5F8A" stroke-width="1.6"/>
+<text x="355.0" y="148.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#2C5F8A" text-anchor="middle">Hospital Portal · React 18 + Vite</text>
+<text x="161.0" y="166.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">5-step claim wizard · patient records · claim tracking</text>
+<text x="161.0" y="181.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">JWT in localStorage (hcvs_token) · :5173</text>
+<rect x="680.0" y="126.0" width="410.0" height="84.0" rx="8.0" fill="#E8EFF7" stroke="#2C5F8A" stroke-width="1.6"/>
+<text x="885.0" y="148.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#2C5F8A" text-anchor="middle">Insurance Portal · React 18 + Vite</text>
+<text x="691.0" y="166.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">claim review · XAI panel · enrolment · empanelment</text>
+<text x="691.0" y="181.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">JWT in localStorage (hcvs_ins_token) · :5174</text>
+<text x="60.0" y="260.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">APPLICATION</text>
+<rect x="150.0" y="246.0" width="410.0" height="172.0" rx="8.0" fill="#E7F0ED" stroke="#2F6B5E" stroke-width="1.6"/>
+<text x="355.0" y="268.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#2F6B5E" text-anchor="middle">Hospital Backend · Express :5000</text>
+<text x="161.0" y="286.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">routes claims · patients · documents · consent</text>
+<text x="161.0" y="301.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">doctors · procedures · staff · insurance</text>
+<text x="161.0" y="316.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">services blockchain · pinata · otp · aadhaar</text>
+<text x="161.0" y="331.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">signs as HOSPITAL_CLERK_ROLE + DOCTOR_ROLE</text>
+<rect x="680.0" y="246.0" width="410.0" height="172.0" rx="8.0" fill="#E7F0ED" stroke="#2F6B5E" stroke-width="1.6"/>
+<text x="885.0" y="268.5" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#2F6B5E" text-anchor="middle">Insurance Backend · Express :5001</text>
+<text x="691.0" y="286.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">routes claims · patients · policy · hospitals · staff</text>
+<text x="691.0" y="301.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">services blockchain · empanelment · findings</text>
+<text x="691.0" y="316.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">patientSignals · supportingDocs · aadhaar</text>
+<text x="691.0" y="331.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">signs as INSURER_ROLE · holds the ORACLE key</text>
+<rect x="694.0" y="436.0" width="306.0" height="76.0" rx="10.0" fill="#FDEEEF" stroke="#B4222E" stroke-width="2.4" stroke-dasharray="7 5"/>
+<text x="847.0" y="460.1" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#B4222E" text-anchor="middle">Oracle Worker</text>
+<text x="847.0" y="479.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">in-process, not a separate service</text>
+<text x="847.0" y="498.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#B4222E" text-anchor="middle">expanded in Level 2</text>
+<polyline points="847.0,418.0 847.0,432.0" fill="none" stroke="#B4222E" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="847.0,432.0 843.3,423.8 850.7,423.8" fill="#B4222E"/>
+<rect x="1150.0" y="246.0" width="240.0" height="274.0" rx="8.0" fill="#F0EBF6" stroke="#6B4C93" stroke-width="1.6"/>
+<text x="1270.0" y="269.3" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#6B4C93" text-anchor="middle">AI Service</text>
+<text x="1161.0" y="287.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">FastAPI + uvicorn · :8000</text>
+<text x="1161.0" y="301.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">/analyze-document</text>
+<text x="1161.0" y="316.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">/analyze-supporting-document</text>
+<text x="1161.0" y="330.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">/predict/tabular-fraud</text>
+<text x="1161.0" y="345.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">/predict/nlp-validate</text>
+<text x="1161.0" y="359.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">/predict/bill-check</text>
+<text x="1161.0" y="374.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">/verify-doctor</text>
+<text x="1161.0" y="388.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">EfficientNetB3 + Grad-CAM</text>
+<text x="1161.0" y="403.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">XGBoost + IsolationForest + SHAP</text>
+<text x="1161.0" y="417.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">S-PubMedBERT · Tesseract OCR</text>
+<text x="60.0" y="558.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">DATA STORES</text>
+<rect x="150.0" y="544.0" width="300.0" height="104.0" rx="8.0" fill="#EEF1F4" stroke="#6B7480" stroke-width="1.6"/>
+<text x="300.0" y="566.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#6B7480" text-anchor="middle">MongoDB · hospital</text>
+<text x="161.0" y="583.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">patients · doctors · procedures</text>
+<text x="161.0" y="598.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">claimconsents (OTP) · users</text>
+<rect x="500.0" y="544.0" width="230.0" height="104.0" rx="8.0" fill="#EEF1F4" stroke="#6B7480" stroke-width="1.6"/>
+<text x="615.0" y="566.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#6B7480" text-anchor="middle">IPFS · Pinata</text>
+<text x="511.0" y="583.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">claim documents</text>
+<text x="511.0" y="598.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">metadata bundle</text>
+<text x="511.0" y="612.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">XAI explanation JSON</text>
+<rect x="800.0" y="544.0" width="290.0" height="104.0" rx="8.0" fill="#EEF1F4" stroke="#6B7480" stroke-width="1.6"/>
+<text x="945.0" y="566.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#6B7480" text-anchor="middle">MongoDB · insurer</text>
+<text x="811.0" y="583.5" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">claims — scores, findings, reviews</text>
+<text x="811.0" y="598.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="start">enrolledpatients · empanelledhospitals</text>
+<text x="60.0" y="702.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">LEDGER</text>
+<rect x="150.0" y="688.0" width="1220.0" height="168.0" rx="12.0" fill="#FBF1DE" stroke="#A97722" stroke-width="1.8"/>
+<text x="170.0" y="710.7" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#A97722" text-anchor="start">Ganache (local)   /   Polygon Amoy   ·   Solidity 0.8.20 + OpenZeppelin</text>
+<rect x="170.0" y="734.0" width="280.0" height="100.0" rx="8.0" fill="#FFFFFF" stroke="#A97722" stroke-width="1.4"/>
+<text x="310.0" y="759.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1A1F2B" text-anchor="middle">RoleManager</text>
+<text x="310.0" y="783.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">OpenZeppelin AccessControl</text>
+<text x="310.0" y="801.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">admin · insurer · clerk · doctor</text>
+<rect x="470.0" y="734.0" width="280.0" height="100.0" rx="8.0" fill="#FFFFFF" stroke="#A97722" stroke-width="1.4"/>
+<text x="610.0" y="759.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1A1F2B" text-anchor="middle">PatientRegistry</text>
+<text x="610.0" y="783.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">TX1</text>
+<text x="610.0" y="801.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">aadhaarHash → policy, wallet</text>
+<rect x="770.0" y="734.0" width="280.0" height="100.0" rx="8.0" fill="#FFFFFF" stroke="#A97722" stroke-width="1.4"/>
+<text x="910.0" y="759.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1A1F2B" text-anchor="middle">ClaimSubmission</text>
+<text x="910.0" y="783.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">TX2 · TX3 · TX4</text>
+<text x="910.0" y="801.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">claim struct + 8 statuses</text>
+<rect x="1070.0" y="734.0" width="280.0" height="100.0" rx="8.0" fill="#FFFFFF" stroke="#A97722" stroke-width="1.4"/>
+<text x="1210.0" y="759.1" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1A1F2B" text-anchor="middle">AutoAdjudication</text>
+<text x="1210.0" y="783.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">TX5 · TX6 · TX7</text>
+<text x="1210.0" y="801.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">PM-JAY ceilings, partial settle</text>
+<text x="1432.0" y="140.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#5B6472" text-anchor="start">EXTERNAL</text>
+<rect x="1432.0" y="254.0" width="256.0" height="64.0" rx="8.0" fill="#F6F7F8" stroke="#9AA3AF" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1560.0" y="277.2" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1A1F2B" text-anchor="middle">NMC registry</text>
+<text x="1560.0" y="298.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">via Apify actor</text>
+<polyline points="1390.0,286.0 1428.0,286.0" fill="none" stroke="#5B6472" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<polygon points="1428.0,286.0 1419.8,289.7 1419.8,282.3" fill="#5B6472"/>
+<rect x="1432.0" y="338.0" width="256.0" height="64.0" rx="8.0" fill="#F6F7F8" stroke="#9AA3AF" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1560.0" y="361.2" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1A1F2B" text-anchor="middle">NIH ICD-10 API</text>
+<text x="1560.0" y="382.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">diagnosis descriptions</text>
+<polyline points="1390.0,370.0 1428.0,370.0" fill="none" stroke="#5B6472" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<polygon points="1428.0,370.0 1419.8,373.7 1419.8,366.3" fill="#5B6472"/>
+<rect x="1432.0" y="422.0" width="256.0" height="64.0" rx="8.0" fill="#F6F7F8" stroke="#9AA3AF" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1560.0" y="445.2" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1A1F2B" text-anchor="middle">Google Gemini Flash</text>
+<text x="1560.0" y="466.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#5B6472" text-anchor="middle">tamper estimate</text>
+<polyline points="1390.0,454.0 1428.0,454.0" fill="none" stroke="#5B6472" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<polygon points="1428.0,454.0 1419.8,457.7 1419.8,450.3" fill="#5B6472"/>
+<polyline points="355.0,210.0 355.0,242.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="355.0,242.0 351.3,233.8 358.7,233.8" fill="#1A1F2B"/>
+<rect x="404.0" y="215.0" width="74.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="441.0" y="227.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="middle">REST + JWT</text>
+<polyline points="885.0,210.0 885.0,242.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="885.0,242.0 881.3,233.8 888.7,233.8" fill="#1A1F2B"/>
+<rect x="934.0" y="215.0" width="74.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="971.0" y="227.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="middle">REST + JWT</text>
+<polyline points="560.0,300.0 676.0,300.0" fill="none" stroke="#2F6B5E" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="676.0,300.0 667.8,303.7 667.8,296.3" fill="#2F6B5E"/>
+<polygon points="560.0,300.0 568.2,296.3 568.2,303.7" fill="#2F6B5E"/>
+<rect x="592.0" y="269.0" width="56.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="620.0" y="281.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#2F6B5E" text-anchor="middle">x-api-key</text>
+<rect x="582.5" y="313.0" width="75.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="620.0" y="325.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="middle">policy · notes</text>
+<polyline points="250.0,418.0 250.0,540.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="250.0,540.0 246.3,531.8 253.7,531.8" fill="#1A1F2B"/>
+<polyline points="1045.0,418.0 1045.0,540.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1045.0,540.0 1041.3,531.8 1048.7,531.8" fill="#1A1F2B"/>
+<polyline points="530.0,418.0 530.0,540.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="530.0,540.0 526.3,531.8 533.7,531.8" fill="#1A1F2B"/>
+<rect x="480.5" y="463.0" width="99.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="530.0" y="475.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="middle">upload documents</text>
+<polyline points="710.0,512.0 710.0,540.0" fill="none" stroke="#5B6472" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="710.0,540.0 706.3,531.8 713.7,531.8" fill="#5B6472"/>
+<polygon points="710.0,512.0 713.7,520.2 706.3,520.2" fill="#5B6472"/>
+<rect x="626.0" y="519.0" width="84.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="668.0" y="531.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#5B6472" text-anchor="middle">fetch  ·  pin XAI</text>
+<polyline points="475.0,418.0 475.0,684.0" fill="none" stroke="#B4222E" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="475.0,684.0 471.3,675.8 478.7,675.8" fill="#B4222E"/>
+<rect x="442.0" y="653.0" width="66.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="475.0" y="665.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#B4222E" text-anchor="middle">TX2  ·  TX3</text>
+<polyline points="750.0,512.0 750.0,684.0" fill="none" stroke="#B4222E" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="750.0,684.0 746.3,675.8 753.7,675.8" fill="#B4222E"/>
+<polyline points="780.0,684.0 780.0,516.0" fill="none" stroke="#B4222E" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="780.0,516.0 783.7,524.2 776.3,524.2" fill="#B4222E"/>
+<rect x="659.0" y="653.0" width="212.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="765.0" y="665.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#B4222E" text-anchor="middle">TX4 score   ·   DoctorAuthenticated event</text>
+<polyline points="1090.0,380.0 1112.0,380.0 1112.0,684.0" fill="none" stroke="#B4222E" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1112.0,684.0 1108.3,675.8 1115.7,675.8" fill="#B4222E"/>
+<rect x="1043.0" y="653.0" width="138.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="1112.0" y="665.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#B4222E" text-anchor="middle">TX1  ·  TX5  ·  TX6  ·  TX7</text>
+<polyline points="1000.0,474.0 1146.0,474.0" fill="none" stroke="#6B4C93" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1146.0,474.0 1137.8,477.7 1137.8,470.3" fill="#6B4C93"/>
+<rect x="986.5" y="447.0" width="111.0" height="18.5" rx="3.0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="1042.0" y="459.6" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="#6B4C93" text-anchor="middle">HTTP  ·  5 endpoints</text>
+<polyline points="60.0,916.0 104.0,916.0" fill="none" stroke="#1A1F2B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="104.0,916.0 95.8,919.7 95.8,912.3" fill="#1A1F2B"/>
+<text x="114.0" y="917.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">application call</text>
+<polyline points="268.4,916.0 312.4,916.0" fill="none" stroke="#B4222E" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="312.4,916.0 304.2,919.7 304.2,912.3" fill="#B4222E"/>
+<text x="322.4" y="917.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">on-chain transaction / event</text>
+<polyline points="553.6,916.0 597.6,916.0" fill="none" stroke="#6B4C93" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="597.6,916.0 589.4,919.7 589.4,912.3" fill="#6B4C93"/>
+<text x="607.6" y="917.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">AI service call</text>
+<polyline points="755.6,916.0 799.6,916.0" fill="none" stroke="#5B6472" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="809.6" y="917.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="start">third-party dependency</text>
+<text x="1700.0" y="917.4" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#5B6472" text-anchor="end">Level 1 of 2  ·  HealthCVS  ·  Group C40</text>
+</svg>

@@ -1,0 +1,695 @@
+% HealthCVS research paper -- IEEE conference format.
+%
+% HOW TO BUILD
+%   Overleaf: New Project -> Upload Project -> upload this folder as a zip; compiler pdfLaTeX.
+%   Local:    pdflatex healthcvs_paper.tex   (run twice for cross-references)
+%   No BibTeX step is needed; the reference list is inline.
+%
+% BEFORE SUBMITTING, search for "TODO" in this file:
+%   - author list, affiliation, e-mail addresses, guide's name
+%   - acknowledgment text
+%   - the venue's own template/class if it is not IEEEtran
+%
+% Every number in Section VII was measured on this repository; the scripts are in
+% paper/experiments/ (see the comment at the top of each script for how to run it).
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\hyphenation{Health-CVS block-chain}
+
+\begin{document}
+
+\title{HealthCVS: A Shared-Ledger Health Insurance Claims Network with On-Chain Cover Enforcement and Evidence-Accumulating Fraud Scoring}
+
+% TODO: confirm the author list and order, add any missing team member and the project guide,
+% and fill in the department, institute, city and e-mail addresses.
+\author{
+\IEEEauthorblockN{Ambuj Rai, Sai Abhishek Koppisetty, Sanjana Chavan}
+\IEEEauthorblockA{\textit{TODO: Department, Institute}\\
+\textit{TODO: City, India}\\
+TODO: e-mail addresses}
+\and
+\IEEEauthorblockN{TODO: Guide's name}
+\IEEEauthorblockA{\textit{TODO: Department, Institute}\\
+\textit{TODO: City, India}\\
+TODO: e-mail address}
+}
+
+\maketitle
+
+\begin{abstract}
+Health insurance claims in India pass between hospitals, administrators and insurers that keep separate records. This leaves room for inflated bills, borrowed identities, the same hospitalisation claimed from two insurers, and documents that no reviewer can check. Industry estimates put the resulting leakage at INR 8,000--10,000 crore a year. We present HealthCVS, a working prototype of a shared claims network in which every claim moves through seven role-gated transactions on an Ethereum-compatible ledger. Four smart contracts enforce the cover rules of five Indian policy types (membership on the admission date, pooled sum insured, co-payment and per-procedure package rates) and bind each claim to the insurer that issued its policy. An off-chain oracle scores each claim by combining a weak learned prior (gradient-boosted trees with an isolation forest, a document-tamper estimate and a biomedical sentence-embedding check) with 22 deterministic findings drawn from sources the claimant does not control: the on-chain signer, the insurer's enrolment record, the medical council register, the content addresses of the documents, and the patient. Findings set score floors and accumulate; a check that could not run is reported separately and never counts as evidence. On 13 recorded end-to-end claims the system flagged six of seven inconsistent claims and none of six legitimate ones, while the learned prior alone separated neither group and flagged nothing. We report 36 passing contract tests, a cost of about 1.16 million gas per claim, and a measured account of what the learned components do and do not contribute when no labelled claims data exists.
+\end{abstract}
+
+\begin{IEEEkeywords}
+health insurance, claim fraud, blockchain, smart contracts, oracle, explainable AI, anomaly detection, document verification, PM-JAY
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+A cashless health insurance claim in India is assembled by a hospital, checked by an insurer or a third-party administrator, and paid weeks later. The three parties keep separate records. The reviewer sees scanned paper: a bill, a prescription, an identity card. The reviewer cannot tell whether the bill was edited, whether the patient is the insured member, whether the treating doctor is registered, or whether the same hospitalisation has already been paid by another insurer. A 2025 industry study estimates that fraud, waste and abuse cost Indian health insurers INR 8,000--10,000 crore a year, with about 2\% of claims confirmed fraudulent and a further 8\% in a grey zone of abuse and inefficiency \cite{bcg2025}. The regulator requires every insurer to run a fraud monitoring framework \cite{irdai2013}, and the public scheme AB PM-JAY publishes its own anti-fraud guidelines \cite{nhaantifraud}.
+
+Two lines of research address this problem, and each leaves a gap. Work on machine learning for claim fraud \cite{bolton2002,li2008,joudaki2015,bauder2017,herland2018,johnson2019} trains classifiers on large labelled claim sets, mostly from United States Medicare. No comparable labelled set is public for India, so a new system has nothing to train on. Work on blockchain for insurance \cite{raikwar2018,zhou2018,saldamli2020,ismail2021,amponsah2022,kapadiya2022} gives the parties a shared, tamper-evident record, but a ledger only preserves what it is given. If the bill was inflated before it was hashed, the ledger faithfully preserves an inflated bill. This is the oracle problem \cite{caldarelli2020,albreiki2020} applied to claims.
+
+HealthCVS is a working prototype that combines the two and is designed around their limits. The national claims exchange NHCX \cite{nhcx} standardises how hospitals and insurers exchange claim messages; HealthCVS explores what becomes possible when the claim state itself, and not only the messages, is shared. The design follows three positions.
+
+\textit{Rules that are arithmetic belong in contracts.} Whether a person was covered on the admission date, how much of a shared sum insured is left, and what a procedure may cost under a package rate are computed on-chain and cannot be skipped or overridden by either party.
+
+\textit{Attestation is stronger than forensics.} An image classifier trained on edited bills has no power against a bill fabricated from scratch. Wherever an actor can be identified, the system asks that actor to attest through a channel the claimant does not control: a role-gated signature, a one-time code sent to the contact the insurer holds, a lookup in the medical council register. Image forensics is kept as a secondary signal.
+
+\textit{Without labels, learned scores are priors, not verdicts.} The learned models set a low baseline. The decision to send a claim to manual review comes from deterministic findings that compare the claim with independent facts, and a human at the insurer makes every final decision.
+
+The contributions of this paper are:
+\begin{itemize}
+\item A seven-transaction claim lifecycle over four contracts that enforces, on-chain, the cover rules of five Indian policy types: individual, family floater, corporate, non-employer group and government (AB PM-JAY), including pooled sum insured, co-payment, per-line package ceilings and partial settlement (Section~\ref{sec:onchain}).
+\item An evidence-accumulation scoring rule that combines a learned prior with 22 deterministic findings, separates confirmed findings from checks that could not run, and renormalises when a signal is missing rather than scoring it as clean (Section~\ref{sec:scoring}).
+\item Cross-insurer fraud signals that only a shared ledger makes available: the same admission claimed under another policy, and the same bill file (identical content address) attached to another claim.
+\item The patient as a participant: consent before a claim is filed, visibility of every claim in their name, and a dispute that forces manual review.
+\item A candid evaluation: contract tests, gas cost, 13 recorded end-to-end claims with per-component scores, and measurements showing where the learned components help and where they do not (Section~\ref{sec:eval}).
+\end{itemize}
+
+HealthCVS is a final-year engineering prototype running on a local test network. We state its limits in Section~\ref{sec:discussion} and make no claim of production readiness or of measured accuracy on real fraud.
+
+% =====================================================================
+\section{Background and Related Work}
+% =====================================================================
+
+\subsection{Health insurance claims in India}
+
+Indian health cover is sold in a small number of shapes that differ in who shares a sum insured. An individual policy gives each insured person their own limit. A family floater gives the family one limit. An employer's group policy covers each employee's family, and dependants lose cover when the employee leaves. Non-employer groups (associations, bank customers) cover each member separately. The government scheme AB PM-JAY gives each eligible family INR 5 lakh a year and pays hospitals fixed package rates from its Health Benefit Package list \cite{pmjayhbp}; the hospital may not bill the family for the difference. Retail policies commonly add an initial waiting period for illness and a co-payment. A claim system that ignores these rules cannot decide how much to pay, so we model them explicitly.
+
+The National Health Claims Exchange (NHCX), built by the National Health Authority with the insurance regulator, is a gateway through which hospitals and insurers exchange claim messages in a common FHIR-based format \cite{nhcx}. HealthCVS borrows its network model (each insurer runs its own system and claims are routed by policy) and adds shared state.
+
+\subsection{Machine learning for claim fraud}
+
+Statistical fraud detection is surveyed by Bolton and Hand \cite{bolton2002}, and its health care form by Li et al. \cite{li2008} and Joudaki et al. \cite{joudaki2015}. Supervised methods dominate where labels exist: Bauder and Khoshgoftaar \cite{bauder2017}, Herland et al. \cite{herland2018} and Johnson and Khoshgoftaar \cite{johnson2019} train on Medicare claims labelled with an exclusion list, and report strong class imbalance. Thornton et al. \cite{thornton2013} propose a multidimensional model for Medicaid. Where labels are scarce, unsupervised anomaly detection \cite{chandola2009} such as the isolation forest \cite{liu2008} is the usual complement to gradient-boosted trees \cite{chen2016}. These systems score structured claim records. They do not ask whether the documents behind a record are genuine or whether the people named in it exist, and they presuppose a labelled history that a new network does not have.
+
+\subsection{Blockchain for health and insurance records}
+
+MedRec \cite{azaria2016} introduced ledger-based permission management for medical records, and reviews \cite{kuo2017,gordon2018} set out the case for shared health ledgers. For insurance, MIStore \cite{zhou2018} stores insurance records on a ledger, and Raikwar et al. \cite{raikwar2018} automate insurance processes with smart contracts on a permissioned chain. Saldamli et al. \cite{saldamli2020} use a ledger to let insurers share information about fraudulent claims. Ismail and Zeadally \cite{ismail2021} give a taxonomy of health insurance frauds and a ledger-based detection framework. Amponsah et al. \cite{amponsah2022} combine a decision-tree classifier with smart contracts, and Kapadiya et al. \cite{kapadiya2022} survey the combination of blockchain and AI for this problem and propose an architecture. Islayem et al. \cite{islayem2025} let a large language model analyse claims stored on a ledger. Published evaluations in this line generally rely on public or synthetic data. We differ from this body of work in three ways: the contracts encode the actual cover rules of several policy types rather than a generic approve/reject step; the scoring rule treats learned and deterministic evidence differently and is explicit about checks that could not run; and we report measurements of our own learned components that show their limits.
+
+\subsection{Oracles, document forensics and explanation}
+
+A smart contract cannot observe the world; an oracle must tell it, and the oracle becomes the point of trust \cite{caldarelli2020,albreiki2020}. HealthCVS keeps the oracle's output advisory and makes its reasoning inspectable. Document tamper detection with convolutional networks is an active field \cite{qu2023}; we use EfficientNet \cite{tan2019} with Grad-CAM \cite{selvaraju2017} and a vision-language model \cite{gemini2023} as a second reader. Text extraction uses Tesseract \cite{smith2007}. Clinical consistency uses sentence embeddings \cite{reimers2019} from a biomedical language model \cite{gu2021,deka2022}. Explanations of the tabular model use SHAP \cite{lundberg2017}. Rudin \cite{rudin2019} argues that high-stakes decisions should rest on interpretable models rather than explained black boxes; our deterministic findings are in that spirit, since each one is a readable statement of fact with its source.
+
+% =====================================================================
+\section{System Overview}
+% =====================================================================
+
+\subsection{Actors and threat model}
+
+Four parties take part. The \textit{insurer} issues policies, runs the oracle and reviews claims. The \textit{hospital} files claims through a clerk and a treating doctor. The \textit{patient} is the insured member. A \textit{network administrator} deploys the contracts, grants roles and loads the package-rate card.
+
+We assume the hospital may be dishonest: it controls every field it types and every document it uploads. Following the taxonomy in \cite{ismail2021} and the scheme guidelines \cite{nhaantifraud}, we consider billing above the bill or above the package rate, billing for a procedure unrelated to the diagnosis, phantom or duplicate claims, reuse of one bill for several claims, a claim in the name of a member who was never treated, an unregistered or borrowed doctor identity, a claim routed through another hospital's identity, and edited documents. We assume the member may also be dishonest: lending their identity, buying a policy after falling ill, or claiming the same admission from two insurers. We do not assume the insurer is malicious, but the contracts prevent one insurer from acting on another's claims, and every insurer action is recorded. Collusion between a real hospital, a real doctor and a real member on a treatment that never happened is outside what the system can detect (Section~\ref{sec:discussion}).
+
+\subsection{Design principles}
+
+\textit{Enforce what can be computed.} Cover, limits and rates are contract logic.
+
+\textit{Prefer independent attestation.} Each check compares the claim with a source the claimant does not control.
+
+\textit{A check that did not run is not evidence.} An unreadable document or an unreachable registry holds the claim for review but is never presented as a sign of fraud.
+
+\textit{The score informs; a person decides.} A score of 75 or more flags a claim. Approval, partial approval and rejection are signed by a human reviewer.
+
+\textit{No personal data on-chain.} The ledger holds a hash of the national identity number, amounts, codes and content addresses. Names, contacts and documents stay off-chain.
+
+\subsection{Architecture}
+
+Fig.~\ref{fig:arch} shows the components. Three clients serve the three human roles: a hospital portal, an insurer portal and an installable patient web app. Each organisation runs its own backend, which holds that organisation's signing key and its own database. Documents and the claim metadata bundle are pinned to IPFS \cite{benet2014}; the ledger stores only their content identifiers (CIDs), so any later change to a file is detectable. The AI service is a separate process that the insurer's oracle calls. The ledger is the source of truth for claim state; the databases are a queryable working copy.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt},
+  cli/.style={box, fill=black!4, text width=40mm, minimum height=9mm},
+  svc/.style={box, fill=black!10, text width=46mm, minimum height=17mm},
+  inf/.style={box, fill=white, minimum height=17mm},
+  arr/.style={-{Latex[length=2mm]}, semithick},
+  darr/.style={{Latex[length=2mm]}-{Latex[length=2mm]}, semithick}]
+\node[cli] (hp) at (0,0) {\textbf{Hospital portal}\\ claim wizard, documents};
+\node[cli] (ip) at (6,0) {\textbf{Insurer portal}\\ policies, review, explanation};
+\node[cli] (pa) at (12,0) {\textbf{Patient app}\\ cover, claims, disputes};
+
+\node[svc] (hb) at (0,-2.3) {\textbf{Hospital backend}\\ patient consent (OTP)\\ document upload\\ signs TX2, TX3};
+\node[svc] (ib) at (6,-2.3) {\textbf{Insurer backend}\\ enrolment, review, patient API\\ \textbf{oracle worker}\\ signs TX1, TX4--TX7};
+\node[svc] (ai) at (12,-2.3) {\textbf{AI service}\\ OCR, document tamper estimate\\ tabular and semantic models\\ bill and document checks};
+
+\node[inf, text width=70mm] (ch) at (1.5,-5.0) {\textbf{Shared ledger (EVM)}\\ RoleManager \quad PatientRegistry\\ ClaimSubmission \quad AutoAdjudication};
+\node[inf, text width=28mm] (fs) at (7.3,-5.0) {\textbf{IPFS}\\ documents, metadata,\\ explanations};
+\node[inf, text width=46mm] (ex) at (12,-5.0) {\textbf{External sources}\\ medical council register\\ ICD-10 descriptions\\ vision-language model};
+
+\draw[darr] (hp) -- (hb);
+\draw[darr] (ip) -- (ib);
+\draw[darr] (pa.south west) -- (ib.north east);
+\draw[darr] (hb) -- node[above, font=\scriptsize]{verify} (ib);
+\draw[darr] (ib) -- node[above, font=\scriptsize]{score} (ai);
+\coordinate (a1) at ([xshift=-6mm]hb.south);
+\coordinate (a2) at ([xshift=-14mm]ib.south);
+\coordinate (a3) at ([xshift=13mm]ib.south);
+\draw[arr] (a1) -- node[right, font=\scriptsize]{TX2, TX3} (a1 |- ch.north);
+\draw[arr] (a2) -- node[left, font=\scriptsize]{TX1, TX4--7} (a2 |- ch.north);
+\draw[darr] (a3) -- node[right, font=\scriptsize]{CIDs} (a3 |- fs.north);
+\draw[arr] (ai) -- (ex);
+\end{tikzpicture}
+\caption{HealthCVS architecture. Each organisation runs its own backend with its own signing key and database; the ledger and IPFS are shared. Both backends pin files to IPFS. The patient app is served by the insurer, which holds the member's contact details.}
+\label{fig:arch}
+\end{figure*}
+
+% =====================================================================
+\section{On-Chain Design}
+\label{sec:onchain}
+% =====================================================================
+
+\subsection{Contracts and roles}
+
+Four Solidity contracts share the work. \fn{RoleManager} wraps a standard role-based access control library and defines the insurer, hospital clerk and doctor roles; the deployer is the administrator. \fn{PatientRegistry} holds policies, members and sum-insured pools. \fn{ClaimSubmission} holds claims and the first three claim transactions. \fn{AutoAdjudication} holds the package-rate card and the last three. Two addresses are wired once by the administrator: only \fn{AutoAdjudication} may change a claim's status after scoring, and only it may draw down a pool. No wallet, including the administrator's, can write a claim status directly.
+
+\subsection{Policies, members and pools}
+
+A policy records its issuing insurer, type, sum insured, co-payment percentage (at most 50), and period. A member is identified by $h = \mathrm{keccak256}(\text{identity number})$ and has their own cover period within the policy's, so a person who joins mid-term is covered from the day they join. Each member points to a \textit{pool}: one sum insured and the amount already approved against it. The pool key encodes who shares the limit:
+\begin{equation}
+\mathit{pool}(p,h,e)=
+\begin{cases}
+p & \text{family floater, government}\\
+H(p,e) & \text{corporate}\\
+H(p,h) & \text{individual, group}
+\end{cases}
+\label{eq:pool}
+\end{equation}
+where $p$ is the policy key, $e$ is the hash of the employee through whom a corporate dependant is covered, and $H$ is keccak256 over the encoded pair. Table~\ref{tab:policy} summarises the five types. A view function \fn{coverStatus(p, h, t)} returns whether the person was covered at time $t$, checking in order: membership, policy suspension, member suspension, the member's cover period, and, for a corporate dependant, whether the employee is still active.
+
+\begin{table}[t]
+\caption{Policy types and how the sum insured is shared}
+\label{tab:policy}
+\centering
+\begin{tabular}{@{}L{20mm}L{24mm}L{34mm}@{}}
+\toprule
+Type & Pool shared by & Rules modelled \\
+\midrule
+Individual & each person & 30-day initial waiting period \\
+Family floater & the family & one limit for all members \\
+Corporate & each employee's family & no waiting period; dependants lose cover when the employee leaves \\
+Group (non-employer) & each member & member ID; co-payment \\
+Government (AB PM-JAY) & the family & INR 5 lakh per family; package rates binding; no co-payment \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The claim lifecycle}
+
+Table~\ref{tab:tx} lists the seven transactions and Fig.~\ref{fig:states} the claim states. TX1 is performed once per policy and member; TX2--TX7 once per claim.
+
+\begin{table*}[t]
+\caption{The seven transactions of the claim lifecycle}
+\label{tab:tx}
+\centering
+\begin{tabular}{@{}llL{38mm}L{96mm}@{}}
+\toprule
+TX & Signer & Function & Effect and preconditions enforced by the contract \\
+\midrule
+1 & Insurer & \fn{registerPolicy}, \fn{registerMember} & Creates the policy bound to the caller, and adds members with a cover period inside the policy period. A corporate dependant requires the employee to exist. Only the issuing insurer may add or suspend members. \\
+2 & Hospital clerk & \fn{initializeClaim} & Files a claim with a primary procedure code, the total amount, the admission date and three CIDs. Reverts unless \fn{coverStatus} reports the patient covered on the admission date; reverts on a future admission date. Binds the claim to the policy's insurer. \\
+3 & Doctor & \fn{authenticateClaim} & Records the authenticating doctor's address; emits the event that wakes the oracle. \\
+4 & Oracle & \fn{updateFraudScore} & Writes a score in $[0,100]$. Callable by the network oracle key or the claim's own insurer, only after TX3. \\
+5 & Insurer & \fn{adjudicateClaim} & Takes the itemisation (codes and amounts), which must sum to the on-chain total and include the primary code. Computes the recommended amount (\ref{eq:payable}) and either flags the claim or marks it adjudicated. \\
+6 & Insurer & \fn{insurerReview} & Human decision. An approval must be positive, at most the claimed amount and at most the pool's remainder, and is drawn from the pool. A rejection draws nothing. \\
+7 & Insurer & \fn{settleClaim} & Marks the claim settled for the approved amount (payment is simulated). \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  st/.style={draw, rounded corners=2pt, minimum height=6mm, minimum width=27mm, inner sep=2pt, fill=black!5},
+  bad/.style={st, fill=black!18},
+  arr/.style={-{Latex[length=2mm]}, semithick}]
+\node[st] (s0) at (0,0) {Submitted};
+\node[st] (s1) at (0,-1.15) {DoctorAuthenticated};
+\node[st] (s2) at (0,-2.3) {FraudScored};
+\node[st] (s3) at (-2.0,-3.65) {Adjudicated};
+\node[bad] (s6) at (2.0,-3.65) {Flagged};
+\node[st] (s4) at (-2.0,-5.2) {InsurerReviewed};
+\node[bad] (s7) at (2.0,-5.2) {Rejected};
+\node[st] (s5) at (-2.0,-6.35) {Settled};
+\draw[arr] (0,0.75) -- node[right, font=\scriptsize]{TX2} (s0);
+\draw[arr] (s0) -- node[right, font=\scriptsize]{TX3} (s1);
+\draw[arr] (s1) -- node[right, font=\scriptsize]{TX4} (s2);
+\draw[arr] (s2) -- node[left, font=\scriptsize, xshift=-1mm]{TX5: rules pass} (s3);
+\draw[arr] (s2) -- node[right, font=\scriptsize, xshift=1mm]{TX5: a rule fires} (s6);
+\draw[arr] (s3) -- node[left, font=\scriptsize]{TX6 approve} (s4);
+\draw[arr] (s6) -- node[right, font=\scriptsize]{TX6 reject} (s7);
+\draw[arr, dashed] (s6) -- (s4);
+\draw[arr, dashed] (s3) -- (s7);
+\draw[arr] (s4) -- node[left, font=\scriptsize]{TX7} (s5);
+\end{tikzpicture}
+\caption{Claim states. At TX6 the reviewer may approve (in full or in part) or reject from either the Adjudicated or the Flagged state (dashed arrows). Status changes after TX4 come only from the adjudication contract.}
+\label{fig:states}
+\end{figure}
+
+\subsection{Adjudication rules}
+
+\fn{ClaimSubmission} stores one primary procedure code and the claim total. At TX5 the insurer supplies the line items $(c_i, a_i)$ from the claim's metadata bundle. The contract requires $\sum_i a_i$ to equal the on-chain total and the primary code to appear among the $c_i$, so the itemisation cannot be altered after filing. With $r(c)$ the package rate of code $c$, $k$ the policy's co-payment percentage and $R$ the remainder of the member's pool, the recommended amount is
+\begin{equation}
+A_{\mathrm{rec}} = \min\!\Big(R,\; \frac{100-k}{100}\sum_{i:\,r(c_i)>0}\min\big(a_i,\, r(c_i)\big)\Big).
+\label{eq:payable}
+\end{equation}
+The claim is then flagged if any rule fires, in this order: the fraud score is at least 75; a code is not in the rate card; a line exceeds its own rate; the claimed total exceeds $R$. Otherwise it is marked adjudicated. In both cases $A_{\mathrm{rec}}$ is stored for the reviewer. Checking each line against its own rate matters: an earlier version compared the claim total with the rate of the primary procedure only, which flagged legitimate multi-procedure claims and let padding on secondary lines pass.
+
+At TX6 the reviewer's approved amount is bounded by the claimed amount and by $R$ and is drawn from the pool in the same transaction, so two claims on one floater cannot together exceed the family's limit even if they are reviewed concurrently.
+
+\subsection{Insurer binding and privacy}
+
+Every claim carries the address of the insurer that issued its policy. TX5--TX7 revert unless the caller is that address and still holds the insurer role. The oracle of each insurer listens to the same event stream but scores only its own claims. Because the ledger is shared, however, any insurer can read the claim history of an identity hash across all policies, which Section~\ref{sec:scoring} uses for cross-insurer checks.
+
+Only the hash of the identity number is stored. This is pseudonymous rather than anonymous: the number has twelve digits including a check digit \cite{verhoeff1969}, so an unsalted hash can be reversed by enumeration. A deployment beyond a closed consortium would need a keyed hash or a commitment scheme (Section~\ref{sec:discussion}).
+
+% =====================================================================
+\section{Off-Chain Verification and Scoring}
+\label{sec:scoring}
+% =====================================================================
+
+\subsection{Before filing: consent and cover}
+
+The hospital portal's claim wizard first asks the insurer whether the member is covered on the admission date, which is the same check TX2 will enforce. Before submission the patient must confirm the claim with a one-time code. The code is sent to the contact the \textit{insurer} holds for that member; a number typed at the hospital is used only if the insurer holds none. The consent token is consumed only after TX2 succeeds, so a failed submission does not waste a consent. This adds the patient as a fourth attesting party at no on-chain cost.
+
+\subsection{Oracle workflow}
+
+The oracle worker runs inside the insurer's backend. It is triggered by the TX3 event, by a start-up scan that catches claims authenticated while it was offline, or manually by an administrator; an in-flight guard ensures a claim is never scored twice concurrently. For each claim it reads the on-chain record, fetches the metadata bundle and the documents from IPFS by CID, gathers evidence, computes the score, pins an explanation record to IPFS and writes the score on-chain (TX4). It retries three times with back-off and then marks the claim as failed for the reviewer to see. A failed explanation pin does not block TX4.
+
+\subsection{Learned components}
+
+\textit{Tabular score.} Seven features describe the economics and history of the claim: claimed amount, the sum of the hospital's catalogue ceilings for the billed procedures, their ratio, the patient's number of claims in the past twelve months, days since their last claim, the filing hospital's past rejection rate, and a hospital-type flag. The history features are computed from the ledger itself. A gradient-boosted classifier \cite{chen2016} gives a probability $X$ and an isolation forest \cite{liu2008} an anomaly percentage $A$, both on a 0--100 scale:
+\begin{equation}
+T = 0.7\,X + 0.3\,A .
+\label{eq:tab}
+\end{equation}
+No labelled Indian claims data was available, so both models are trained on 2,000 synthetic claims; the supervised labels come from a hand-written logistic formula. Section~\ref{sec:eval} measures what this model has and has not learned.
+
+\textit{Document score.} The hospital bill is downloaded by its on-chain CID. An EfficientNet-B3 classifier \cite{tan2019}, fine-tuned in two phases on a small set of genuine and edited bill images (a few hundred in total), gives a tamper probability, with a Grad-CAM heat map \cite{selvaraju2017} when it exceeds 0.5. Because that training set is small, a general-purpose vision-language model \cite{gemini2023} is asked independently for a tamper probability and a one-sentence reason. If the two differ by more than 0.20 the second reader's value is used; if the call fails after one retry, the classifier's value is used. The result is the document score $D$.
+
+\textit{Semantic score.} The description of the claimed ICD-10 code is compared with each line of the text read from the hospital bill (or, if none could be read, with the diagnosis text on the claim), using cosine similarity of biomedical sentence embeddings \cite{reimers2019,deka2022}. An early version thresholded the similarity $s$ at 0.86, so that 0.87 scored 0 and 0.84 scored 100; genuine claims fell on that line. The score is now a gradient:
+\begin{equation}
+N = 100\cdot\min\!\Big(1,\max\!\Big(0,\ \frac{0.90-s}{0.90-0.75}\Big)\Big).
+\label{eq:nlp}
+\end{equation}
+
+\textit{Base score.} Let $\delta=1$ if the document check produced a verdict and $0$ otherwise. Then
+\begin{equation}
+B = \frac{0.5\,T + 0.3\,\delta D + 0.2\,N}{0.7 + 0.3\,\delta}.
+\label{eq:base}
+\end{equation}
+The weights are design priors, not fitted values: the tabular term is the only one that sees the economics of the claim, the document term is capped because it is blind to fabricated documents, and the semantic term is the least validated. When the document check cannot run, its weight is removed and the rest renormalised. Feeding in a zero instead would make a crashed analyser indistinguishable from a clean document and understate risk by up to 30 points.
+
+\subsection{Deterministic findings}
+
+Each finding compares the claim with a source the claimant does not control. Table~\ref{tab:findings} lists the 22 confirmed finding types with their floors. A floor of 75 equals the on-chain flag threshold, so a single such finding guarantees a flag. A floor of 60 marks the claim amber for the reviewer without flagging it. The main sources are as follows.
+
+\begin{table}[t]
+\caption{Confirmed finding types and their score floors}
+\label{tab:findings}
+\centering
+\begin{tabular}{@{}L{56mm}L{14mm}r@{}}
+\toprule
+Finding & Source & Floor \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Provider}}\\
+TX2 signer is not a wallet registered to the named hospital & ledger & 75 \\
+Doctor not found in the medical council register & register & 75 \\
+Doctor's name does not match the registration number & register & 60 \\
+Doctor's specialty implausible for the diagnosis & mapping & 60 \\
+Doctor's past claims mostly rejected by reviewers & history & 60 \\
+\multicolumn{3}{@{}l}{\textit{Member and policy}}\\
+Name, birth date or sex differ from the insurer's record & insurer & 75 \\
+Employee, group or scheme ID differs from the record & insurer & 75 \\
+Identity number on the ID document hashes to another person & ledger & 75 \\
+Tax ID on the ID document differs from the record & insurer & 60 \\
+Illness inside the initial waiting period & insurer & 75 \\
+Sex-specific procedure for a member of the other sex & insurer & 75 \\
+Consent contact also serves other households & insurer & 60 \\
+\multicolumn{3}{@{}l}{\textit{Documents}}\\
+Bill is not a medical bill & OCR & 75 \\
+Claim exceeds the billed total by more than 10\% & OCR & 75 \\
+Bill judged edited by both readers & image & 75 \\
+Bill names another patient or other dates & OCR & 60 \\
+A supporting document is not what its slot requires & OCR & 60 \\
+The same file fills several document slots & CID & 60 \\
+\multicolumn{3}{@{}l}{\textit{Cross-claim and clinical}}\\
+The same bill file is attached to another claim & ledger & 75 \\
+Same admission claimed under another policy & ledger & 60 \\
+Billed procedure unrelated to the diagnosis & mapping & 60 \\
+\multicolumn{3}{@{}l}{\textit{Patient}}\\
+Open dispute raised by the patient or policyholder & patient & 90 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{The signer.} The insurer keeps a registry of empanelled hospitals and their wallets. A hospital can type any hospital code into a claim, but it cannot sign TX2 from another hospital's wallet.
+
+\textit{The insurer's record.} The patient details typed at the hospital are compared with the member record created at enrolment. Sex-specific procedures are checked against the sex on the insurer's record, not the hospital's form. An illness claim within the waiting period is flagged unless the cause is recorded as an accident.
+
+\textit{The register.} Each treating doctor's registration number is looked up in the national medical council register; results are cached. The name on the claim is matched against the registered name, and the doctor's department against the ICD-10 chapter of the diagnosis.
+
+\textit{The documents.} Every uploaded document is read with OCR \cite{smith2007} and checked against what its slot requires. The bill must look like a medical bill, and its printed total, patient name and dates are reconciled with the claim. Candidate identity numbers read from the identity document are kept only if they pass the Verhoeff check \cite{verhoeff1969}, which rejects all single-digit misreads; a surviving number is hashed and compared with the on-chain patient hash, and is never stored.
+
+\textit{The ledger.} IPFS addresses files by content, so an identical CID means an identical file. The oracle looks for the bill's CID on every other claim and for the same file in several slots of one claim. It also reads the patient's claim history across all policies and insurers: a claim for the same admission under a different policy is reported with the other insurer's address, because two policies may together pay no more than the bill. These two checks need a ledger shared between insurers; neither insurer could run them on its own records.
+
+\textit{The patient.} Members sign in to the patient app with a one-time code sent to the insurer-held contact. They see every claim filed in their name, the transactions behind each step, and what remains of their cover. A policyholder also sees their family's claims. A report (``I was not treated'', ``the amount is wrong'', ``I did not approve this'') can be raised at any time, including after settlement, and puts the claim in front of a reviewer whatever the models say. The fraud score itself is never shown to patients.
+
+\subsection{Evidence accumulation}
+
+Each finding has a floor $f_j$ and a kind: \textit{confirmed} (the check ran and contradicts the claim) or \textit{unverified} (the check could not run: an unreadable bill, an unreachable registry). Let $F_{\max}$ be the largest floor over all findings and $n_c$ the number of confirmed findings. The final score is
+\begin{equation}
+S = \min\!\big(100,\ \max(B, F_{\max}) + 5\,\max(0,\,n_c-1)\big).
+\label{eq:final}
+\end{equation}
+The first version applied each floor with its own maximum, so floors overwrote one another: a test claim with a doctor whose name did not match the registration, the wrong specialty, an unrelated procedure, a supermarket receipt in place of the bill and one file in every document slot scored 75, the same as a claim with a single finding. Under (\ref{eq:final}) it scores 95. The step of 5 is chosen so that four independent amber findings reach the flag threshold. Unverified findings contribute a floor but never escalate, and the reviewer's panel shows the two kinds in separate lists. A repeated episode for the same patient and procedure is shown as information only, since dialysis and chemotherapy legitimately repeat.
+
+\subsection{Explanation record}
+
+For every scored claim the oracle pins a JSON record to IPFS: the component scores and weights, whether the document check ran, every finding with its text and floor, the SHAP attributions \cite{lundberg2017} of the tabular model, the behavioural features and any cross-claim references. The reviewer's panel renders this record. The outcome of the review and the list of findings that fired are stored with the claim, so that weights and floors can later be fitted to reviewer outcomes.
+
+% =====================================================================
+\section{Implementation}
+% =====================================================================
+
+The contracts are written in Solidity 0.8.20 (optimiser enabled, 200 runs) with OpenZeppelin access control, tested with Hardhat and deployed to a local Ganache network. The two backends use Node.js, Express, ethers.js and MongoDB; the three clients use React. The AI service uses FastAPI with TensorFlow, XGBoost, scikit-learn, SHAP, sentence-transformers and Tesseract. Files are pinned to IPFS through a pinning service. The repository holds about 20,800 lines of source: 940 in contracts, 460 in contract tests, 3,000 in the AI service, 7,200 in the two backends and 9,200 in the three clients.
+
+A demonstration kit accompanies the code: six policies covering the five types, fifteen scripted claims (clean, partial and fraudulent) and two cases that the contract refuses at TX2, with a generator that renders a consistent set of documents for each claim. All people in it are fictional, identity numbers pass the checksum but belong to no one, and identity documents are rendered as marked specimens.
+
+% =====================================================================
+\section{Evaluation}
+\label{sec:eval}
+% =====================================================================
+
+We ask four questions. Do the contracts enforce the rules? What does a claim cost on-chain? Does the scoring pipeline separate consistent from inconsistent claims end to end? What do the learned components contribute? No real claims or fraud labels were available, so nothing below is an accuracy figure on real fraud. All measurements were taken on one consumer laptop without a GPU.
+
+\subsection{Contract correctness}
+
+The test suite has 36 tests, all passing, in six groups (Table~\ref{tab:tests}). Beyond the happy path, it checks that each rule of Section~\ref{sec:onchain} reverts or flags as specified, including: an admission before cover began, a suspended employee's dependant, an itemisation that does not sum to the on-chain total, an approval above the pool's remainder, a second insurer attempting TX5--TX7 on another insurer's claim, and a direct status write by an arbitrary wallet.
+
+\begin{table}[t]
+\caption{Contract test suite (36 tests, all passing)}
+\label{tab:tests}
+\centering
+\begin{tabular}{@{}L{62mm}r@{}}
+\toprule
+Group & Tests \\
+\midrule
+Seven-step lifecycle on an individual policy & 7 \\
+Adjudication and review rules (rates, itemisation, partial approval, rejection) & 9 \\
+Sum insured (individual, floater, PM-JAY, co-payment, draw-down authority) & 5 \\
+Corporate and group policies (dependants, exits) & 4 \\
+Eligibility (membership, cover period, suspension, duplicates) & 6 \\
+Insurer binding and access control & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gas cost}
+
+Table~\ref{tab:gas} gives the gas used by each transaction on the Hardhat network, averaged over 15 claims across the five policy types with realistic 46-character CIDs. One claim from filing to settlement costs about 1.16 million gas, of which TX2 accounts for 48\% because it stores three CID strings and indexes the claim by patient and by policy. A flagged claim costs more at TX5 because the reason string is stored. Deploying the four contracts and loading a 15-code rate card costs 7.0 million gas once. At a gas price of 30~gwei the lifecycle costs about 0.035 units of the chain's native token; on a permissioned network the figure matters as throughput rather than money. Storing CIDs as fixed-size hashes instead of strings would reduce TX2 considerably.
+
+\begin{table}[t]
+\caption{Gas used per transaction (mean over the runs shown)}
+\label{tab:gas}
+\centering
+\begin{tabular}{@{}L{47mm}rr@{}}
+\toprule
+Transaction & Runs & Gas \\
+\midrule
+TX1 \fn{registerPolicy} & 5 & 126,327 \\
+TX1 \fn{registerMember}, opens a pool & 5 & 266,891 \\
+TX1 \fn{registerMember}, later members & 5 & 209,017 \\
+TX2 \fn{initializeClaim} & 15 & 558,088 \\
+TX3 \fn{authenticateClaim} & 15 & 68,119 \\
+TX4 \fn{updateFraudScore} & 15 & 70,254 \\
+TX5 \fn{adjudicateClaim}, approve, 1 line & 5 & 167,912 \\
+TX5 \fn{adjudicateClaim}, approve, 2 lines & 5 & 171,995 \\
+TX5 \fn{adjudicateClaim}, flag, 1 line & 5 & 232,470 \\
+TX6 \fn{insurerReview}, approve & 15 & 184,037 \\
+TX7 \fn{settleClaim} & 15 & 108,032 \\
+\midrule
+Claim lifecycle TX2--TX7 (approve, 1 line) & & 1,156,442 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{End-to-end claims}
+
+Table~\ref{tab:claims} lists the 13 claims recorded in the insurer's database from the full system run of 3 November 2026 (one claim was filed earlier and reviewed that day): portals, both backends, the AI service, IPFS and a local chain. Twelve follow the demonstration scripts. One (claim 6) was not scripted: its recorded findings (the bill disagrees with the claim on the patient or the dates, the bill file is already attached to an earlier claim, and the identity document belongs to a different person) indicate that another member's document set had been attached. We treat it as an inconsistent claim that the system should stop. By construction, six claims are legitimate and seven are inconsistent. The scripted scenarios that are absent from this record were exercised in an earlier isolated run whose data was not kept, so we do not count them; their contract-level behaviour is covered by the tests above.
+
+\begin{table*}[t]
+\caption{Recorded end-to-end claims: component scores, findings and outcome. $T$, $D$, $N$, $B$ and $S$ as in (\ref{eq:tab})--(\ref{eq:final}); a claim is flagged when $S \ge 75$.}
+\label{tab:claims}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rL{46mm}crrrrL{40mm}rcl@{}}
+\toprule
+\# & Scenario (policy type) & Truth & $T$ & $D$ & $N$ & $B$ & Confirmed findings & $S$ & Flag & Review \\
+\midrule
+1 & Clean claim (individual) & ok & 20.4 & 10.0 & 0 & 13 & -- & 13 & no & approved \\
+2 & Clean claim for a child (family floater) & ok & 20.1 & 45.4 & 0 & 24 & -- & 24 & no & approved \\
+3 & INR 30,000 claim with INR 20,000 left in the pool (floater) & ok & 20.9 & 10.0 & 0 & 13 & -- & 13 & no & partial \\
+4 & Clean claim for an employee's parent (corporate) & ok & 22.6 & 42.7 & 0 & 24 & -- & 24 & no & partial \\
+5 & Wrong employee ID on the claim (corporate) & bad & 22.9 & 15.0 & 0 & 16 & member ID mismatch & 75 & yes & rejected \\
+6 & Another member's documents attached (group), unscripted & bad & 19.5 & 15.0 & 0 & 14 & bill mismatch; reused bill; ID number and tax ID of another person & 90 & yes & -- \\
+7 & Borrowed ID card, claim $3\times$ the bill, reused bill (individual) & bad & 22.5 & 45.5 & 0 & 25 & overclaim; reused bill; ID number and tax ID of another person & 90 & yes & rejected \\
+8 & Caesarean section billed for a male member (floater) & bad & 36.3 & 85.0 & 0 & 44 & sex/procedure; specialty; bill judged edited & 85 & yes & rejected \\
+9 & Another person's details on a member's identity (floater) & bad & 17.8 & 10.0 & 0 & 12 & identity mismatch & 75 & yes & rejected \\
+10 & Clean claim (corporate), first of a pair & ok & 17.9 & 45.1 & 0 & 22 & -- & 22 & no & approved \\
+11 & Same admission and bill re-claimed under the member's second policy (individual) & bad & 21.1 & 45.1 & 0 & 24 & reused bill; parallel claim & 80 & yes & rejected \\
+12 & Bill total edited in an image editor; all fields consistent (corporate) & bad & 54.2 & 41.8 & 0 & 40 & -- & 40 & \textbf{no} & -- \\
+13 & Clean claim at the package rate (PM-JAY) & ok & 16.9 & 45.7 & 0 & 22 & -- & 22 & no & partial \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=3.3pt,
+  width=\columnwidth, height=5.4cm,
+  ymin=0, ymax=100, xmin=0.3, xmax=13.7,
+  xtick={1,...,13},
+  xticklabels={1,2,3,4,5*,6*,7*,8*,9*,10,11*,12*,13},
+  tick label style={font=\scriptsize},
+  xlabel={Claim (* = inconsistent by construction)}, ylabel={Score},
+  label style={font=\footnotesize},
+  legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west, draw=none, fill=none},
+  legend cell align=left,
+  ymajorgrids, grid style={black!12}]
+\addplot[draw=black, fill=black!25] coordinates {(1,13) (2,24) (3,13) (4,24) (5,16) (6,14) (7,25) (8,44) (9,12) (10,22) (11,24) (12,40) (13,22)};
+\addplot[draw=black, fill=black!70] coordinates {(1,13) (2,24) (3,13) (4,24) (5,75) (6,90) (7,90) (8,85) (9,75) (10,22) (11,80) (12,40) (13,22)};
+\draw[dashed] (axis cs:0.3,75) -- (axis cs:13.7,75);
+\legend{Base score $B$ (learned), Final score $S$}
+\end{axis}
+\end{tikzpicture}
+\caption{Base and final scores of the recorded claims. The dashed line is the on-chain flag threshold. The learned base score never reaches it; the findings do.}
+\label{fig:scores}
+\end{figure}
+
+\textit{Outcome.} Six of the seven inconsistent claims scored 75 or more and were flagged at TX5; none of the six legitimate claims did (highest score 24). The reviewer rejected every flagged claim on which a decision was recorded. Eleven of the 22 finding types fired at least once.
+
+\textit{What carried the result.} Fig.~\ref{fig:scores} shows that the learned base score did not separate the groups: it ranged from 12 to 44 on the inconsistent claims and from 13 to 24 on the legitimate ones, and never approached the threshold. Every flag came from a deterministic finding. The cross-insurer checks worked as intended on claim 11: the same admission and the same bill file under the member's second policy were found from the ledger alone.
+
+\textit{The contracts decided the amounts.} Claim 3 was a legitimate claim of INR 30,000 on a family floater with INR 20,000 left after claim 2. The score was low; the reviewer approved INR 20,000, the most the pool allows, as (\ref{eq:payable}) recommends and TX6 enforces.
+
+\textit{The miss.} Claim 12 is the hardest case in the kit: the bill's total was pasted over in an image editor and the same amount claimed, so every field agrees and only the image can reveal the edit. It scored 40 and was not flagged. The trained classifier gave 41.8 for this edited bill and 42.7--45.7 for the unedited bills it scored, so on this document template it does not discriminate. In this run the second reader's estimate was not used for claim 12 (the call failed or fell within the agreement band; the run did not record which). In a direct test of the AI service on the same files, the second reader returned 85 for the edited bill and 5 for an unedited one, which with the two-reader rule of Table~\ref{tab:findings} would raise the finding; we have not yet recorded that case end to end.
+
+\textit{A masked false alarm.} On claim 8 the document score was 85 and the ``bill judged edited'' finding fired, although the bill image had not been edited. The claim was inconsistent for other reasons, so the flag was correct, but the tamper finding was not. A plausible cause is that the bill's content, a caesarean section for a male patient, is itself implausible and a general-purpose model conflates that with tampering; the rationale for this run was not retained. Taken together, claims 8 and 12 show that the document-tamper channel is the least reliable part of the pipeline, which supports keeping it secondary.
+
+\subsection{What the learned components contribute}
+
+\textit{Tabular model.} We regenerated the synthetic process and scored 20,000 fresh samples. The classifier reaches an AUC of 1.00 on its 2,000 training samples and 0.795 on fresh samples, against 0.845 for the label formula itself; its rank correlation with the true label probability is 0.85. It has therefore learned its own generating formula with some overfitting, which says nothing about real fraud. To see how it behaves on plausible claims we probed a grid of 1,800 points (Table~\ref{tab:grid}). The median hybrid score is 19.5 and 4.4\% of the grid reaches 75. The score responds to claim frequency and recency, and barely to bill inflation: the mean is 26.7 at half the ceiling and 29.7 at three times the ceiling. The isolation forest term is close to a constant offset (median 33, 5th--95th percentile 10--54 on the grid; 39--65 on the recorded claims), because it was trained on uniform random features that have no dense region for an outlier to stand apart from. In the recorded run the supervised term stayed below 6 on every legitimate claim, and the anomaly term supplied most of the tabular score.
+
+\begin{table}[t]
+\caption{Mean hybrid tabular score $T$ over a 1,800-point probe grid, by feature value}
+\label{tab:grid}
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Claims in 12 months & 0 & 1 & 2 & 4 & 6 & 8 \\
+Mean $T$ & 18.2 & 18.5 & 18.3 & 25.8 & 41.7 & 48.4 \\
+\midrule
+Amount / ceiling & 0.5 & 1.0 & 1.5 & 2.0 & 3.0 & \\
+Mean $T$ & 26.7 & 26.4 & 31.9 & 27.8 & 29.7 & \\
+\midrule
+Hospital rejection rate & 0.0 & 0.1 & 0.3 & 0.5 & 0.7 & \\
+Mean $T$ & 26.1 & 26.6 & 25.9 & 29.8 & 34.0 & \\
+\midrule
+Days since last claim & 15 & 90 & 365 & 999 & & \\
+Mean $T$ & 42.0 & 32.4 & 15.1 & 24.5 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Inflation is caught elsewhere, by arithmetic: the bill reconciliation finding (claim above the billed total) and the per-line package ceiling at TX5.
+
+\textit{Semantic check.} The match threshold was calibrated on eight hand-built pairs of diagnosis and clinical text. Matching pairs scored 0.883--0.904 and mismatching pairs 0.828--0.848, a margin of 0.035, giving a midpoint of 0.866; we use 0.86. The narrow band is typical of in-domain biomedical embeddings and is the reason for the gradient in (\ref{eq:nlp}). Under that gradient the mismatching pairs score 35--48, so even a wrong diagnosis moves the base score by less than 10 points. On the recorded claims the semantic score was 0 throughout.
+
+\textit{Document classifier.} We retained no validation metrics for the classifier and its training images are not part of the repository, so we report none. Its near-constant output in Table~\ref{tab:claims} is the only evidence we have, and it is unfavourable.
+
+\textit{Text extraction.} On the 15 generated demonstration bills, OCR and the bill parser recovered the printed total, the patient name and the admission date in all 15 cases, in about 0.5~s per bill. These are clean, printed, synthetic images, so this is an upper bound; phone photographs and handwriting will do worse. When a field cannot be read, the system reports it as unverified rather than as a discrepancy.
+
+\textit{Latency.} The tabular score with its SHAP explanation takes 37~ms. The slow step is the first lookup of a doctor in the external register, which takes minutes and is cached afterwards.
+
+\subsection{Sensitivity to the ensemble weights}
+
+The weights in (\ref{eq:base}) are unfitted, so we measured how much depends on them. On the recorded claims, nothing does: no legitimate claim has any component above 45.7, and claim 12 has none above 54.2, so for every weighting on the simplex the set of flagged claims is the same. As a broader stress test we took the tabular scores of the 1,800-point grid, drew the document and semantic scores uniformly from $[0,100]$, and compared the flag decision of the base score alone under each of 231 weightings (steps of 0.05) with the decision under our weights, which flag 1.3\% of this population. The decision differs on a median of 2.9\% of points (mean 5.8\%); for five alternatives a designer might reasonably propose, such as near-equal weights or a document-led 0.3/0.5/0.2, it differs on 0.5--1.4\%. The largest difference, 24\%, is the degenerate case in which the semantic score alone decides. Uniform document and semantic scores are a pessimistic assumption, and whenever a finding with a floor of 60 or more fires the weights drop out of (\ref{eq:final}) entirely.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+% =====================================================================
+
+\subsection{Where the detection comes from}
+
+The honest summary of Section~\ref{sec:eval} is that HealthCVS combines a weak learned prior with strong deterministic verification, and that the deterministic half carries the system today because the learned half has no real data behind it. We consider this the right order in which to build such a system. Deterministic findings need no training data, are individually explainable, fail visibly, and their sources (a signature, a register entry, a content address, an enrolment record) are costly for a fraudster to control. The learned components become useful once reviewer outcomes accumulate; the system already records, for every reviewed claim, the decision and the findings that fired, which is the data needed to fit the weights and floors.
+
+\subsection{Silent failure modes}
+
+Several defects we found during development share a pattern: a signal failed without any error, and the claim looked safer as a result. They are worth recording because any multi-signal pipeline is exposed to them.
+
+\textit{A signal that never ran was scored as clean.} The document check depended on a local file path that no code path ever set, so for months every claim received a document score of zero and 30\% of the ensemble was inert. The fix was an explicit availability flag and the renormalisation in (\ref{eq:base}).
+
+\textit{Features were constants.} The behavioural features of the tabular model were placeholders (no prior claims, a fixed rejection rate) until they were computed from the ledger.
+
+\textit{Evidence did not add up.} Independent floors applied with separate maxima made five findings score the same as one, until (\ref{eq:final}).
+
+\textit{A hard threshold on a narrow band.} Thresholding the semantic similarity produced false flags on correct diagnoses, until (\ref{eq:nlp}).
+
+\textit{A cache keyed by a chain-local identifier.} Claim numbers restart when a development chain is redeployed, and stale database rows with the same number were scored in place of the new claim. The oracle now refreshes every claim from its own content-addressed metadata before scoring.
+
+The common remedy is to make ``did not run'' a first-class outcome that is visible to the reviewer and distinct from both ``clean'' and ``suspicious''.
+
+\subsection{Limitations}
+
+\textit{Evaluation.} The recorded claims are few, were written by the authors, and use generated documents. They show that the mechanisms work end to end; they do not estimate detection rates on real fraud. The tabular labels are synthetic, the document classifier's training set is small, and the semantic threshold rests on eight pairs.
+
+\textit{Oracle trust.} One oracle, held by the insurer, writes the score. The ledger records that a score was written, not that it was computed correctly. The explanation record makes the reasoning inspectable after the fact, the score is advisory, and TX5 applies its own rules; a stronger design would use several independent oracles or verifiable computation.
+
+\textit{Identity.} Nothing proves that the person at the hospital is the member, only that the details and the consent code match. The consent code proves that someone with access to the member's contact agreed, which does not stop a complicit member. Verified digital identity is the missing piece.
+
+\textit{Treatment.} The system verifies documents, identities and rules. It cannot confirm that care was delivered. A fabricated but internally consistent claim from a genuine hospital with a registered doctor and a complicit patient would pass.
+
+\textit{Privacy.} An unsalted hash of a twelve-digit identifier can be enumerated. The bill image is sent to an external vision-language model. Both are acceptable for a prototype with fictional data and neither is acceptable in production.
+
+\textit{Deployment.} The chain is local, each portal uses one wallet for several roles (so TX3 shows that the hospital's system attested, not that a particular doctor signed), settlement moves no money, the rate card holds 15 procedures out of roughly 1,900 packages, and one insurer runs in the demonstration. The oracle scans all claims to find reused bills, which is linear in the number of claims and needs an index at scale. Only the initial waiting period is modelled; sub-limits, pre-existing-disease waiting periods and premiums are not.
+
+% =====================================================================
+\section{Conclusion and Future Work}
+% =====================================================================
+
+HealthCVS shows that the rules which decide whether and how much a health claim pays can be enforced by contracts shared between hospitals and insurers, for the policy types actually sold in India, at a cost of about 1.16 million gas per claim. It also shows that a fraud score need not wait for labelled data: deterministic findings from independent sources, accumulated under a simple rule and kept apart from checks that could not run, flagged six of seven inconsistent claims in our recorded run with no false flags, while the learned models contributed a baseline and no decisions. The one miss and one masked false alarm both came from the image-forensics channel, which supports the design choice to rank attestation above forensics.
+
+Future work follows from the limitations. First, fitting the weights and floors to reviewer outcomes once a few hundred reviewed claims exist, and retraining the anomaly model on real claim features, which needs no labels. Second, verified identity through the national digital health and identity infrastructure, and per-doctor signing keys. Third, a keyed hash for identities and on-premise document analysis. Fourth, a larger evaluation of document tamper detection on realistic bill photographs. Fifth, deployment on a consortium network with several insurers, independent oracles, and message-level interoperability with NHCX.
+
+\section*{Acknowledgment}
+% TODO: thank the project guide, department and institute as appropriate.
+\textit{TODO: acknowledgment text.}
+
+\begin{thebibliography}{00}
+
+\bibitem{bcg2025} Boston Consulting Group and Medi Assist, ``Rebuilding trust: Combating fraud, waste and abuse in India's health insurance ecosystem,'' Nov. 2025. [Online]. Available: \url{https://www.bcg.com/publications/2025/india-rebuilding-trust-combating-fraud-waste-and-abuse-in-indias-health-insurance-ecosystem}
+
+\bibitem{irdai2013} Insurance Regulatory and Development Authority of India, ``Insurance fraud monitoring framework,'' Circular, Jan. 2013.
+
+\bibitem{nhaantifraud} National Health Authority, ``Anti-fraud guidelines: Ayushman Bharat Pradhan Mantri Jan Arogya Yojana,'' Government of India, 2018.
+
+\bibitem{nhcx} National Health Authority, ``National Health Claims Exchange (NHCX),'' Ayushman Bharat Digital Mission, Government of India. [Online]. Available: \url{https://nhcx.abdm.gov.in}
+
+\bibitem{pmjayhbp} National Health Authority, ``Health benefit packages of Ayushman Bharat Pradhan Mantri Jan Arogya Yojana,'' Government of India. [Online]. Available: \url{https://nha.gov.in}
+
+\bibitem{bolton2002} R. J. Bolton and D. J. Hand, ``Statistical fraud detection: A review,'' \textit{Statistical Science}, vol. 17, no. 3, pp. 235--255, 2002.
+
+\bibitem{li2008} J. Li, K.-Y. Huang, J. Jin, and J. Shi, ``A survey on statistical methods for health care fraud detection,'' \textit{Health Care Management Science}, vol. 11, no. 3, pp. 275--287, 2008.
+
+\bibitem{joudaki2015} H. Joudaki \textit{et al.}, ``Using data mining to detect health care fraud and abuse: A review of literature,'' \textit{Global Journal of Health Science}, vol. 7, no. 1, pp. 194--202, 2015.
+
+\bibitem{thornton2013} D. Thornton, R. M. Mueller, P. Schoutsen, and J. van Hillegersberg, ``Predicting healthcare fraud in Medicaid: A multidimensional data model and analysis techniques for fraud detection,'' \textit{Procedia Technology}, vol. 9, pp. 1252--1264, 2013.
+
+\bibitem{bauder2017} R. A. Bauder and T. M. Khoshgoftaar, ``Medicare fraud detection using machine learning methods,'' in \textit{Proc. 16th IEEE Int. Conf. Machine Learning and Applications (ICMLA)}, 2017, pp. 858--865.
+
+\bibitem{herland2018} M. Herland, T. M. Khoshgoftaar, and R. A. Bauder, ``Big Data fraud detection using multiple medicare data sources,'' \textit{Journal of Big Data}, vol. 5, no. 29, 2018.
+
+\bibitem{johnson2019} J. M. Johnson and T. M. Khoshgoftaar, ``Medicare fraud detection using neural networks,'' \textit{Journal of Big Data}, vol. 6, no. 63, 2019.
+
+\bibitem{chandola2009} V. Chandola, A. Banerjee, and V. Kumar, ``Anomaly detection: A survey,'' \textit{ACM Computing Surveys}, vol. 41, no. 3, Art. 15, 2009.
+
+\bibitem{liu2008} F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \textit{Proc. 8th IEEE Int. Conf. Data Mining (ICDM)}, 2008, pp. 413--422.
+
+\bibitem{chen2016} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 785--794.
+
+\bibitem{azaria2016} A. Azaria, A. Ekblaw, T. Vieira, and A. Lippman, ``MedRec: Using blockchain for medical data access and permission management,'' in \textit{Proc. 2nd Int. Conf. Open and Big Data (OBD)}, 2016, pp. 25--30.
+
+\bibitem{kuo2017} T.-T. Kuo, H.-E. Kim, and L. Ohno-Machado, ``Blockchain distributed ledger technologies for biomedical and health care applications,'' \textit{Journal of the American Medical Informatics Association}, vol. 24, no. 6, pp. 1211--1220, 2017.
+
+\bibitem{gordon2018} W. J. Gordon and C. Catalini, ``Blockchain technology for healthcare: Facilitating the transition to patient-driven interoperability,'' \textit{Computational and Structural Biotechnology Journal}, vol. 16, pp. 224--230, 2018.
+
+\bibitem{zhou2018} L. Zhou, L. Wang, and Y. Sun, ``MIStore: A blockchain-based medical insurance storage system,'' \textit{Journal of Medical Systems}, vol. 42, no. 8, Art. 149, 2018.
+
+\bibitem{raikwar2018} M. Raikwar, S. Mazumdar, S. Ruj, S. Sen Gupta, A. Chattopadhyay, and K.-Y. Lam, ``A blockchain framework for insurance processes,'' in \textit{Proc. 9th IFIP Int. Conf. New Technologies, Mobility and Security (NTMS)}, 2018, pp. 1--4.
+
+\bibitem{saldamli2020} G. Saldamli, V. Reddy, K. S. Bojja, M. K. Gururaja, Y. Doddaveerappa, and L. Tawalbeh, ``Health care insurance fraud detection using blockchain,'' in \textit{Proc. 7th Int. Conf. Software Defined Systems (SDS)}, 2020, pp. 145--152.
+
+\bibitem{ismail2021} L. Ismail and S. Zeadally, ``Healthcare insurance frauds: Taxonomy and blockchain-based detection framework (Block-HI),'' \textit{IT Professional}, vol. 23, no. 4, pp. 36--43, 2021.
+
+\bibitem{amponsah2022} A. A. Amponsah, A. F. Adekoya, and B. A. Weyori, ``A novel fraud detection and prevention method for healthcare claim processing using machine learning and blockchain technology,'' \textit{Decision Analytics Journal}, vol. 4, Art. 100122, 2022.
+
+\bibitem{kapadiya2022} K. Kapadiya \textit{et al.}, ``Blockchain and AI-empowered healthcare insurance fraud detection: An analysis, architecture, and future prospects,'' \textit{IEEE Access}, vol. 10, pp. 79606--79627, 2022.
+
+\bibitem{islayem2025} R. Islayem \textit{et al.}, ``Using large language models for enhanced fraud analysis and detection in blockchain based health insurance claims,'' \textit{Scientific Reports}, vol. 15, 2025, doi: 10.1038/s41598-025-15676-4.
+
+\bibitem{caldarelli2020} G. Caldarelli, ``Understanding the blockchain oracle problem: A call for action,'' \textit{Information}, vol. 11, no. 11, Art. 509, 2020.
+
+\bibitem{albreiki2020} H. Al-Breiki, M. H. U. Rehman, K. Salah, and D. Svetinovic, ``Trustworthy blockchain oracles: Review, comparison, and open research challenges,'' \textit{IEEE Access}, vol. 8, pp. 85675--85685, 2020.
+
+\bibitem{benet2014} J. Benet, ``IPFS -- Content addressed, versioned, P2P file system,'' arXiv:1407.3561, 2014.
+
+\bibitem{qu2023} C. Qu \textit{et al.}, ``Towards robust tampered text detection in document image: New dataset and new solution,'' in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2023, pp. 5937--5946.
+
+\bibitem{tan2019} M. Tan and Q. V. Le, ``EfficientNet: Rethinking model scaling for convolutional neural networks,'' in \textit{Proc. 36th Int. Conf. Machine Learning (ICML)}, 2019, pp. 6105--6114.
+
+\bibitem{selvaraju2017} R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and D. Batra, ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' in \textit{Proc. IEEE Int. Conf. Computer Vision (ICCV)}, 2017, pp. 618--626.
+
+\bibitem{gemini2023} Gemini Team, Google, ``Gemini: A family of highly capable multimodal models,'' arXiv:2312.11805, 2023.
+
+\bibitem{smith2007} R. Smith, ``An overview of the Tesseract OCR engine,'' in \textit{Proc. 9th Int. Conf. Document Analysis and Recognition (ICDAR)}, 2007, pp. 629--633.
+
+\bibitem{reimers2019} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \textit{Proc. Conf. Empirical Methods in Natural Language Processing and 9th Int. Joint Conf. Natural Language Processing (EMNLP-IJCNLP)}, 2019, pp. 3982--3992.
+
+\bibitem{gu2021} Y. Gu \textit{et al.}, ``Domain-specific language model pretraining for biomedical natural language processing,'' \textit{ACM Transactions on Computing for Healthcare}, vol. 3, no. 1, Art. 2, 2021.
+
+\bibitem{deka2022} P. Deka, A. Jurek-Loughrey, and Deepak P., ``Improved methods to aid unsupervised evidence-based fact checking for online health news,'' \textit{Journal of Data Intelligence}, vol. 3, no. 4, pp. 474--504, 2022.
+
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Advances in Neural Information Processing Systems 30}, 2017, pp. 4765--4774.
+
+\bibitem{rudin2019} C. Rudin, ``Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead,'' \textit{Nature Machine Intelligence}, vol. 1, pp. 206--215, 2019.
+
+\bibitem{verhoeff1969} J. Verhoeff, \textit{Error Detecting Decimal Codes}, Mathematical Centre Tracts 29. Amsterdam, The Netherlands: Mathematisch Centrum, 1969.
+
+\end{thebibliography}
+
+\end{document}
